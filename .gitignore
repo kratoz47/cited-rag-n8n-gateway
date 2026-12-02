@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Local Vector DB & Runtime Data
+data/chroma_db/
+.n8n/
+node_modules/
+eval/*_report.json
+eval/*_report.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

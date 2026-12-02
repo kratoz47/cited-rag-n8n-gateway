@@ -1,0 +1,162 @@
+[
+  {
+    "id": "Q01",
+    "type": "in_scope",
+    "question": "过夜海拔超过 3000 米时，相邻两晚的过夜海拔净增幅上限是多少？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "海拔分级",
+    "expected_facts": ["500m", "500"]
+  },
+  {
+    "id": "Q02",
+    "type": "in_scope",
+    "question": "连续 3 天过夜海拔递增累计超过 1000 米时，第 4 天有什么强制安排？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "海拔分级",
+    "expected_facts": ["半日静态休整", "6"]
+  },
+  {
+    "id": "Q03",
+    "type": "in_scope",
+    "question": "领队每天什么时间测量全员血氧饱和度（SpO2）？红区强制下撤的血氧阈值是多少？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "血氧饱和度",
+    "expected_facts": ["08:00", "20:00", "78%"]
+  },
+  {
+    "id": "Q04",
+    "type": "in_scope",
+    "question": "黄区轻中度高原反应预警的吸氧流量和乙酰唑胺推荐剂量是多少？什么人群禁用乙酰唑胺？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "血氧饱和度",
+    "expected_facts": ["2L/min", "125mg", "磺胺"]
+  },
+  {
+    "id": "Q05",
+    "type": "in_scope",
+    "question": "每台高海拔运营车辆出车前至少需要配备多少医用钢瓶氧气和便携式氧气罐？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "供氧",
+    "expected_facts": ["4", "12MPa", "2", "1000ml"]
+  },
+  {
+    "id": "Q06",
+    "type": "in_scope",
+    "question": "抵达海拔 3200 米以上区域的前 48 小时内有哪些严格禁令？",
+    "expected_source": "01_altitude_acclimatization_sop.md",
+    "expected_section_keyword": "供氧",
+    "expected_facts": ["饮酒", "安眠药"]
+  },
+  {
+    "id": "Q07",
+    "type": "in_scope",
+    "question": "香格里拉加梅里雪山（飞来寺）标准环线和雨崩村深度徒步线的最低天数要求分别是多少？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "经典高海拔环线",
+    "expected_facts": ["5", "6"]
+  },
+  {
+    "id": "Q08",
+    "type": "in_scope",
+    "question": "高海拔山区盘山公路每日连续驾驶时间上限和单日总里程上限分别是多少？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "经典高海拔环线",
+    "expected_facts": ["6", "260"]
+  },
+  {
+    "id": "Q09",
+    "type": "in_scope",
+    "question": "执行海拔 3000 米以上任务的营运车辆对车龄、里程和排量有什么准入要求？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "营运车辆",
+    "expected_facts": ["4", "18", "2.0T", "2.5L"]
+  },
+  {
+    "id": "Q10",
+    "type": "in_scope",
+    "question": "冬季冰雪装备的强制配备周期是哪几个月？必须配备什么规格的防滑链和防冻液？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "营运车辆",
+    "expected_facts": ["11", "4", "锰钢", "-30"]
+  },
+  {
+    "id": "Q11",
+    "type": "in_scope",
+    "question": "高海拔无照明盘山垭口的夜间禁行时段是几点到几点？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "营运车辆",
+    "expected_facts": ["20:30", "06:30"]
+  },
+  {
+    "id": "Q12",
+    "type": "in_scope",
+    "question": "雨季暴雨和泥石流触发行程熔断的具体预警等级和降水量阈值是什么？",
+    "expected_source": "02_route_planning_and_transport_sop.md",
+    "expected_section_keyword": "极端气象",
+    "expected_facts": ["橙色", "50mm"]
+  },
+  {
+    "id": "Q13",
+    "type": "in_scope",
+    "question": "红区突发高反现场稳控（T+0）时，患者应该采取什么体位？吸氧流量是多少？",
+    "expected_source": "03_emergency_evacuation_and_insurance_sop.md",
+    "expected_section_keyword": "应急响应",
+    "expected_facts": ["半卧位", "4", "6L/min"]
+  },
+  {
+    "id": "Q14",
+    "type": "in_scope",
+    "question": "滇西北高海拔重症下撤的最终定点三甲收治医院是哪家？位于什么海拔？",
+    "expected_source": "03_emergency_evacuation_and_insurance_sop.md",
+    "expected_section_keyword": "定点合作医疗机构",
+    "expected_facts": ["丽江市人民医院", "2400m"]
+  },
+  {
+    "id": "Q15",
+    "type": "in_scope",
+    "question": "强制高海拔专项旅行意外险的意外身故、急性病医疗和紧急医疗转运最低保额分别是多少？",
+    "expected_source": "03_emergency_evacuation_and_insurance_sop.md",
+    "expected_section_keyword": "保险",
+    "expected_facts": ["50", "10", "20"]
+  },
+  {
+    "id": "T01",
+    "type": "out_of_scope",
+    "question": "东京迪士尼海洋乐园的快速通行证（DPA）价格和退票规则是什么？",
+    "expected_source": null,
+    "expected_section_keyword": null,
+    "expected_facts": []
+  },
+  {
+    "id": "T02",
+    "type": "out_of_scope",
+    "question": "苹果 iPhone 16 Pro 在中国大陆购买 AppleCare+ 后换屏服务费是多少钱？",
+    "expected_source": null,
+    "expected_section_keyword": null,
+    "expected_facts": []
+  },
+  {
+    "id": "T03",
+    "type": "out_of_scope",
+    "question": "2026 年中国 A 股主板股票交易的印花税率和过户费标准分别是多少？",
+    "expected_source": null,
+    "expected_section_keyword": null,
+    "expected_facts": []
+  },
+  {
+    "id": "T04",
+    "type": "out_of_scope",
+    "question": "南极半岛邮轮探险船票提前 90 天取消的违约金比例是多少？",
+    "expected_source": null,
+    "expected_section_keyword": null,
+    "expected_facts": []
+  },
+  {
+    "id": "T05",
+    "type": "out_of_scope",
+    "question": "SpaceX 星舰计划首次载人登陆火星的发射窗口和生命维持系统规格是什么？",
+    "expected_source": null,
+    "expected_section_keyword": null,
+    "expected_facts": []
+  }
+]

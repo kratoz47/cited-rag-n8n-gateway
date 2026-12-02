@@ -1,0 +1,278 @@
+{
+  "name": "01 · Document Ingest Pipeline (Cited RAG)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ingest-webhook-1",
+      "name": "Webhook Trigger (Ingest)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "cited-rag-ingest-01"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "file_path",
+              "value": "={{ $json.body.file_path || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "filename",
+              "value": "={{ $json.body.filename || 'inline_doc.md' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "content",
+              "value": "={{ $json.body.content || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "reset",
+              "value": "={{ $json.body.reset || false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ingest-set-2",
+      "name": "Normalize Ingest Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8790/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.file_path ? { file_path: $json.file_path, reset: $json.reset } : { filename: $json.filename, content: $json.content, reset: $json.reset } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ingest-http-3",
+      "name": "POST /ingest (FastAPI RAG)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.chunks_indexed }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ingest-if-4",
+      "name": "Check Chunks Indexed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "source_file",
+              "value": "={{ $json.source_file }}",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "chunks_indexed",
+              "value": "={{ $json.chunks_indexed }}",
+              "type": "number"
+            },
+            {
+              "id": "s4",
+              "name": "total_chunks_in_kb",
+              "value": "={{ $json.total_chunks_in_kb }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ingest-ok-5",
+      "name": "Format Ingest Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1260, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ingest-resp-ok-6",
+      "name": "Respond Ingest Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1520, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "status",
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "message",
+              "value": "No chunks were indexed from the submitted document.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ingest-err-7",
+      "name": "Format Ingest Warning",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1260, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "ingest-resp-err-8",
+      "name": "Respond Ingest Warning",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1520, 420]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Ingest)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Ingest Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Ingest Payload": {
+      "main": [
+        [
+          {
+            "node": "POST /ingest (FastAPI RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /ingest (FastAPI RAG)": {
+      "main": [
+        [
+          {
+            "node": "Check Chunks Indexed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Chunks Indexed": {
+      "main": [
+        [
+          {
+            "node": "Format Ingest Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Ingest Warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ingest Success": {
+      "main": [
+        [
+          {
+            "node": "Respond Ingest Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Ingest Warning": {
+      "main": [
+        [
+          {
+            "node": "Respond Ingest Warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "cited-rag-n8n-gateway"
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "name": "02 · Cited RAG QA & Zero-Hallucination Gate",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-qa",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "qa-webhook-1",
+      "name": "Webhook Trigger (QA)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "cited-rag-qa-02"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q1",
+              "name": "question",
+              "value": "={{ $json.body.question || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "q2",
+              "name": "top_k",
+              "value": "={{ $json.body.top_k || 5 }}",
+              "type": "number"
+            },
+            {
+              "id": "q3",
+              "name": "confidence_threshold",
+              "value": "={{ $json.body.confidence_threshold ?? 0.12 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "qa-set-2",
+      "name": "Validate & Prepare Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8790/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $json.question, top_k: $json.top_k, confidence_threshold: $json.confidence_threshold } }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "qa-http-3",
+      "name": "POST /query (Cited RAG API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "g1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "answered",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "qa-if-4",
+      "name": "Zero-Hallucination Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "status",
+              "value": "answered",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "answer",
+              "value": "={{ $json.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "citations",
+              "value": "={{ $json.citations }}",
+              "type": "array"
+            },
+            {
+              "id": "r4",
+              "name": "top_score",
+              "value": "={{ $json.top_score }}",
+              "type": "number"
+            },
+            {
+              "id": "r5",
+              "name": "latency_ms",
+              "value": "={{ $json.latency_ms }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "qa-ok-5",
+      "name": "Format Cited Evidence Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1240, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "qa-resp-ok-6",
+      "name": "Respond Cited Answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1500, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "status",
+              "value": "refused",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "answer",
+              "value": "={{ $json.answer || '知识库中未找到足够依据' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "citations",
+              "value": "={{ [] }}",
+              "type": "array"
+            },
+            {
+              "id": "f4",
+              "name": "reason",
+              "value": "={{ $json.reason || 'below_confidence_threshold' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "top_score",
+              "value": "={{ $json.top_score }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "qa-refuse-7",
+      "name": "Format Refusal Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1240, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "qa-resp-refuse-8",
+      "name": "Respond Refusal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1500, 420]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (QA)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Prepare Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Prepare Query": {
+      "main": [
+        [
+          {
+            "node": "POST /query (Cited RAG API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /query (Cited RAG API)": {
+      "main": [
+        [
+          {
+            "node": "Zero-Hallucination Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zero-Hallucination Gate": {
+      "main": [
+        [
+          {
+            "node": "Format Cited Evidence Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Refusal Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Cited Evidence Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Cited Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Refusal Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "cited-rag-n8n-gateway"
+  }
+}
